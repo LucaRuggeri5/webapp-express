@@ -5,7 +5,7 @@ const express = require("express");
 const router = express.Router();
 
 // importiamo il controller
-const moviesController = require('../controllers/moviesController');
+const moviesController = require('../controllers/moviesControllers');
 
 // Rotte di CRUD
 // index
@@ -13,5 +13,8 @@ router.get('/', moviesController.index);
 
 // show
 router.get('/:id', moviesController.show);
+
+// Store reviews
+router.post('/:id/reviews', moviesController.movieReview)
 
 module.exports = router;

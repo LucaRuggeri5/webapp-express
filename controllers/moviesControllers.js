@@ -1,6 +1,7 @@
 // Importiamo il file di connessione al database
 const connection = require('../data/db');
 
+//index
 function index(req, res) {
 
     // prepariamo la query
@@ -8,12 +9,20 @@ function index(req, res) {
 
     // eseguiamo la query
     connection.query(sql, (err, results) => {
-        if (err) return res.status(500).json({ error: 'Database query failed' });
-        res.json(results);
+        if (err) return res.status(500).json({ error: 'Database query failed' })
+
+        const movies = results.map(movie => {
+            return {
+                ...movie,
+                image: req.imagePath + movie.image
+            }
+        });
+
+        res.json(movies);
     });
 }
 
-
+//show
 function show(req, res) {
 
     // recuperiamo l'id 
@@ -43,8 +52,21 @@ function show(req, res) {
             res.json(movie);
         });
     });
-
 }
 
-// esportiamo
-module.exports = { index, show }
+// Store review
+function movieReview(req, res) {
+    const id = req.params.id;
+
+    const { name, vote, text } = req.body;
+
+    const sql = 'INSERT INTO `reviews` (`name`, `vote`, `text`, `movie_id`) VALUES (?,?,?,?)';
+
+    connection.query(sql, [name, vote, text, id], (err, result) => {
+        if (err) return res.status(500).json({ error: 'Database query failed' });
+        res.status(201);
+        res.json({ id: result.insertId, message: 'Review added' });
+    })
+}
+
+module.exports = { index, show, movieReview }

@@ -1,4 +1,4 @@
-function errorServer(err,req,res,next){
+function errorServer(err, req, res, next) {
     res.status(500)
     res.json({
         error: err.message,
